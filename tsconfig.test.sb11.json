@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "paths": {
+      "storybook/theming": ["./node_modules/storybook/dist/theming/emotion.d.ts"]
+    }
+  }
+}

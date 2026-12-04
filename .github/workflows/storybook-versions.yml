@@ -1,0 +1,88 @@
+# The unit tests and the e2e tests against older and newer Storybook versions
+# than the one the project develops on (see "Storybook versions" in TODO.md).
+# The Vitest story run is left out: its addon is tied to one Storybook version.
+name: Storybook versions
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: storybook-versions
+  cancel-in-progress: true
+
+jobs:
+  versions:
+    name: Storybook ${{ matrix.storybook }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 10.3 to 10.5 render no story with TypeScript 7 installed (the React
+          # preset's react-docgen-typescript crashes), and lack some types.
+          - { storybook: "10.3", typescript: "5", typecheck: "" }
+          - { storybook: "10.4", typescript: "5", typecheck: "" }
+          - { storybook: "10.5", typescript: "5", typecheck: "" }
+          - { storybook: "10", typescript: "", typecheck: "10" }
+          # 11: storybook/theming types come from dist/theming/emotion.d.ts
+          # (tsconfig.sb11.json), and Node needs the browser condition.
+          - { storybook: "11", typescript: "", typecheck: "11" }
+          # The next major, to see problems early; allowed to fail.
+          - { storybook: "next", typescript: "", typecheck: "11", experimental: true }
+    continue-on-error: ${{ matrix.experimental == true }}
+    env:
+      STORYBOOK: ${{ matrix.storybook }}
+      TYPESCRIPT: ${{ matrix.typescript }}
+      TYPECHECK: ${{ matrix.typecheck }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Every `storybook` and `@storybook/*` dev dependency at the version under
+      # test; playwright-core pinned to Playwright's version so that only one
+      # copy is installed. Lifecycle scripts stay off through .npmrc.
+      - name: Install Storybook ${{ matrix.storybook }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const dev = pkg.devDependencies;
+            for (const name of Object.keys(dev)) {
+              if (name === "storybook" || name.startsWith("@storybook/")) {
+                dev[name] = process.env.STORYBOOK;
+              }
+            }
+            if (process.env.TYPESCRIPT) dev.typescript = process.env.TYPESCRIPT;
+            pkg.overrides = { ...pkg.overrides, "playwright-core": dev.playwright };
+            fs.writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
+          '
+          rm package-lock.json
+          # Older @storybook/addon-vitest wants an older Vitest; its story run
+          # is not part of this job, so its peer range is not enforced.
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm ls storybook
+      - name: Browser condition for Storybook 11 and later
+        if: matrix.typecheck == '11'
+        run: echo "NODE_OPTIONS=--conditions=browser" >> "$GITHUB_ENV"
+      - name: Type check
+        if: matrix.typecheck == '10'
+        run: npm run typecheck
+      - name: Type check (Storybook 11 paths)
+        if: matrix.typecheck == '11'
+        run: |
+          npx tsc -p tsconfig.sb11.json
+          npx tsc -p tsconfig.test.sb11.json
+      - run: npm test
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e

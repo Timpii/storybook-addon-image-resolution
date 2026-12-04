@@ -1,0 +1,116 @@
+{
+  "name": "storybook-addon-image-resolution",
+  "version": "1.0.0",
+  "description": "Check that each image's resource resolution matches its painted size",
+  "keywords": [
+    "storybook-addon",
+    "test",
+    "storybook",
+    "images",
+    "responsive-images",
+    "srcset",
+    "performance",
+    "lighthouse",
+    "resolution"
+  ],
+  "author": "Timo Mikkolainen",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Timpii/storybook-addon-image-resolution.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Timpii/storybook-addon-image-resolution/issues"
+  },
+  "homepage": "https://github.com/Timpii/storybook-addon-image-resolution#readme",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./preview": {
+      "types": "./dist/preview.d.ts",
+      "default": "./dist/preview.js"
+    },
+    "./manager": "./dist/manager.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "lint": "biome ci . && prettier --check \"**/*.md\" && markdownlint-cli2",
+    "knip": "knip --no-progress",
+    "check:secrets": "secretlint \"**/*\"",
+    "hooks": "git config core.hooksPath .githooks",
+    "format": "biome check --write . && prettier --write \"**/*.md\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "check:node": "node scripts/check-node.js",
+    "fixtures": "node scripts/generate-fixtures.js",
+    "test": "npm run check:node && node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-lines=95 --test-coverage-branches=93 --test-coverage-functions=90 \"test/**/*.test.ts\"",
+    "test:browser": "npm run check:node && vitest run --project browser",
+    "test:stories": "npm run check:node && vitest run --project stories",
+    "test:e2e": "npm run check:node && node --test --test-global-setup=e2e/global-setup.ts \"e2e/**/*.test.ts\"",
+    "test:all": "npm test && npm run test:browser && npm run test:stories && npm run test:e2e",
+    "check:imports": "node scripts/check-imports.js",
+    "check:pack": "node scripts/check-pack.js",
+    "check": "npm run check:node && npm run lint && npm run knip && npm run check:secrets && npm run typecheck && npm run test:all && npm run build && npm run check:imports && npm run check:pack",
+    "release": "npm run check && npm publish",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build-storybook": "storybook build",
+    "check:hmr": "npm run check:node && node e2e/hmr-check.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@biomejs/biome": "2.6.8",
+    "@mdn/browser-compat-data": "8.1.9",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
+    "@storybook/addon-docs": "10.6.7",
+    "@storybook/addon-vitest": "10.6.7",
+    "@storybook/react-vite": "10.6.7",
+    "@types/node": "26.6.6",
+    "@types/react": "18.3.31",
+    "@vitest/browser-playwright": "5.1.0",
+    "knip": "6.45.1",
+    "markdownlint-cli2": "0.24.2",
+    "playwright": "1.65.1",
+    "prettier": "3.10.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "secretlint": "14.0.1",
+    "storybook": "10.6.7",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "peerDependencies": {
+    "storybook": "^10.3.0 || ^11.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.0.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "onFail": "error"
+    }
+  },
+  "storybook": {
+    "displayName": "Image resolution",
+    "icon": "https://raw.githubusercontent.com/Timpii/storybook-addon-image-resolution/main/icon.png",
+    "unsupportedFrameworks": [
+      "react-native"
+    ]
+  },
+  "overrides": {
+    "axe-core": "4.14.0"
+  }
+}

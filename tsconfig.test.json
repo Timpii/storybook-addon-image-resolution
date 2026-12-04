@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "declaration": false,
+    "rootDir": ".",
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": false,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": [
+    "src",
+    "test",
+    "browser-test",
+    "stories",
+    "e2e",
+    "scripts",
+    ".storybook",
+    "vitest.config.ts"
+  ]
+}

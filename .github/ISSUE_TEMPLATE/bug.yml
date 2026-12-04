@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in the published package does not work as documented.
+labels: ["bug", "needs reproduction"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Please fill in every field. Reports that skip the form, or that were
+        written by an AI tool and not checked by you, are closed without a
+        reply. Security problems: see SECURITY.md, not an issue.
+  - type: input
+    id: addon-version
+    attributes:
+      label: Addon version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: storybook-version
+    attributes:
+      label: Storybook version
+      placeholder: "10.6.7"
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      options:
+        - React
+        - Vue
+        - Angular
+        - Web components
+        - Svelte
+        - Preact
+        - HTML
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Firefox 152"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the story …
+        2. In the toolbar, …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include console errors, if any.
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: A StackBlitz or a repository, if you can.
+  - type: checkboxes
+    id: reproduced
+    attributes:
+      label: Checked
+      options:
+        - label: I have reproduced this myself with the published package.
+          required: true

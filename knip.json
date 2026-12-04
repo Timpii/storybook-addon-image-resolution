@@ -1,0 +1,5 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"],
+  "entry": ["e2e/global-setup.ts", ".storybook/lifecycle-probe.ts"]
+}

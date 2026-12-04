@@ -1,0 +1,22 @@
+name: Idea
+description: Suggest a change. The maintainer decides what goes in.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Ideas are welcome, but the addon is kept small on purpose, and the
+        maintainer decides what fits. Pull requests are by invitation only.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: stories
+    attributes:
+      label: For which stories or components?
+      description: What you were checking when you missed it.
+    validations:
+      required: true

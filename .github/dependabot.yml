@@ -1,0 +1,24 @@
+# Weekly version updates, grouped, after a 7-day cooldown: a malicious release
+# has usually been found and pulled by then. Security updates are not delayed.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      storybook:
+        patterns: ["storybook", "@storybook/*"]
+      tests:
+        patterns: ["vitest", "@vitest/*", "playwright", "playwright-core"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,12 @@
+// Markdown rules for GitHub and npm rendering. Prettier wraps prose at 80; tables
+// cannot wrap, so they are left out of the line length.
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 80, "tables": false },
+    "MD024": { "siblings_only": true }
+  },
+  "gitignore": true,
+  "globs": ["**/*.md"],
+  "ignores": [".claude/**"]
+}

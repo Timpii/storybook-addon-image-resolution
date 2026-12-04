@@ -1,0 +1,114 @@
+# Stages a release on npm from a signed tag v<version> (see "Releases" in
+# CONTRIBUTING.md). npm trusts this workflow as a stage-only publisher (trusted
+# publishing), which also adds provenance; the publish job waits for the
+# maintainer's approval in the `npm` environment. The version goes public only
+# when the maintainer approves it on npm with two-factor authentication, so a
+# stolen GitHub account alone cannot publish. The GitHub release is a draft
+# until then.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches the package version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match package.json version $version"
+            exit 1
+          fi
+      - name: Tag is annotated and signed
+        run: |
+          object="$(gh api "repos/$REPOSITORY/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')"
+          if [ "${object%% *}" != "tag" ]; then
+            echo "::error::$TAG is not an annotated tag"
+            exit 1
+          fi
+          verified="$(gh api "repos/$REPOSITORY/git/tags/${object#* }" --jq '.verification.verified')"
+          if [ "$verified" != "true" ]; then
+            echo "::error::$TAG has no verified signature"
+            exit 1
+          fi
+
+  check:
+    needs: verify
+    permissions:
+      contents: read
+    uses: $/.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          # No cache in the job that can publish: a poisoned cache must not
+          # reach it.
+          package-manager-cache: false
+      # Lifecycle scripts stay off through .npmrc, for npm stage publish too.
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:imports
+      - run: npm run check:pack
+      - run: npm stage publish
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The notes are the version's section of CHANGELOG.md. A draft: publish
+      # it after approving the staged version on npm.
+      - name: Create the GitHub release
+        run: |
+          awk -v heading="## ${TAG#v}" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md has no section ## ${TAG#v}"
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$REPOSITORY" --verify-tag \
+            --title "$TAG" --notes-file notes.md --draft

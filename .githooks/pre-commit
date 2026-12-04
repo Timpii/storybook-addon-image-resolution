@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuses a commit that would add a secret: secretlint checks the staged version of every
+# added or changed file. Turn it on once per clone with `npm run hooks`.
+set -e
+root=$(git rev-parse --show-toplevel)
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git diff --cached --name-only --diff-filter=ACMR -z |
+  git checkout-index --stdin -z --prefix="$staged/"
+if [ -z "$(ls -A "$staged")" ]; then
+  exit 0
+fi
+cd "$staged"
+"$root/node_modules/.bin/secretlint" --secretlintrc "$root/.secretlintrc.json" "**/*" || {
+  echo "Commit refused: remove the secret above, and change it if it was ever pushed." >&2
+  exit 1
+}
