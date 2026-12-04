@@ -36,7 +36,6 @@ file. It follows the browser's own choice from `srcset`, `sizes` and
 - [Inspecting in tests: `inspectImages()`](#inspecting-in-tests-inspectimages)
 - [Known limitations](#known-limitations)
 - [Support](#support)
-- [Development](#development)
 
 ## Installation
 
@@ -256,63 +255,6 @@ an unfinished inspection never looks like a pass. If an inspection itself fails
 ## Support
 
 Please open an issue with a minimal reproduction (<https://storybook.new>).
-
-## Development
-
-Needs Node 26 or later and npm.
-
-```sh
-npm ci
-
-# Once, for the browser tests
-npx playwright install chromium firefox webkit
-
-# Once: refuse commits that add a secret (.githooks/pre-commit)
-npm run hooks
-
-# Dev Storybook, loads the addon from src/
-npm run storybook
-
-# Unit tests (node --test)
-npm test
-
-# The measurement's browser tests, each engine at DPR 1 and 2
-npm run test:browser
-
-# Every story's play function, in Chromium, Firefox and WebKit
-npm run test:stories
-
-# Builds Storybook: the panel, the toolbar, lifecycle, axe and a keyboard-only
-# walk, in Chromium, Firefox and WebKit
-npm run test:e2e
-
-# The four test runs above
-npm run test:all
-
-# By hand: hot reload keeps one set of listeners and observers (starts the dev
-# server, edits and restores src/)
-npm run check:hmr
-
-# Lint, unused code, secrets, types, test:all, build, import and package
-# contents checks
-npm run check
-```
-
-WebKit needs system libraries; on Linux
-`sudo npx playwright install-deps webkit` installs them. `docs/development.md`
-has more on the layout and what cost time.
-
-Releases: the first version (1.0.0) goes out by hand, because npm can only trust
-the release workflow once the package exists. Update `version` and
-`CHANGELOG.md`, `npm run check` (builds `dist`), smoke test with
-`IMAGE_RESOLUTION_DIST=1 npm run storybook`, `npm run release` (two-factor),
-then tag `v1.0.0` and cancel the release run the tag starts. Use
-`npm run release`, not a bare `npm publish`: `.npmrc` switches lifecycle scripts
-off, so nothing else rebuilds `dist` before it is packed. Every later version is
-staged on npm by the release workflow from a signed tag and approved there with
-two-factor authentication; see _Releases_ in `CONTRIBUTING.md`. Don't run
-`npm run release` for those: the version would be public before the workflow
-stages it, and the workflow would fail.
 
 ## License
 
