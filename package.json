@@ -64,7 +64,7 @@
     "check:hmr": "npm run check:node && node e2e/hmr-check.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.9",
     "@mdn/browser-compat-data": "8.1.9",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
