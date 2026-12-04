@@ -6,4 +6,3 @@ __screenshots__/
 *.log
 .DS_Store
 .vitest/
-.claude/.last-check
