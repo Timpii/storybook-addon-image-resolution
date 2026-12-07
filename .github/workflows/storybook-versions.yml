@@ -41,6 +41,9 @@ jobs:
       STORYBOOK: ${{ matrix.storybook }}
       TYPESCRIPT: ${{ matrix.typescript }}
       TYPECHECK: ${{ matrix.typecheck }}
+      # Node needs the browser condition for Storybook 11 and later. GitHub
+      # refuses NODE_OPTIONS from $GITHUB_ENV, so the test steps set it.
+      TEST_NODE_OPTIONS: ${{ matrix.typecheck == '11' && '--conditions=browser' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,9 +74,6 @@ jobs:
           # is not part of this job, so its peer range is not enforced.
           npm install --no-audit --no-fund --legacy-peer-deps
           npm ls storybook
-      - name: Browser condition for Storybook 11 and later
-        if: matrix.typecheck == '11'
-        run: echo "NODE_OPTIONS=--conditions=browser" >> "$GITHUB_ENV"
       - name: Type check
         if: matrix.typecheck == '10'
         run: npm run typecheck
@@ -83,6 +83,10 @@ jobs:
           npx tsc -p tsconfig.sb11.json
           npx tsc -p tsconfig.test.sb11.json
       - run: npm test
+        env:
+          NODE_OPTIONS: ${{ env.TEST_NODE_OPTIONS }}
       - name: Install browsers
         run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
+        env:
+          NODE_OPTIONS: ${{ env.TEST_NODE_OPTIONS }}
