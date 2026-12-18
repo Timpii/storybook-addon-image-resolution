@@ -70,7 +70,9 @@ body:
     id: reproduction
     attributes:
       label: Minimal reproduction
-      description: A StackBlitz or a repository, if you can.
+      description: >
+        A StackBlitz or a repository. Needed unless the steps above let
+        someone else reproduce it without one.
   - type: checkboxes
     id: reproduced
     attributes:
