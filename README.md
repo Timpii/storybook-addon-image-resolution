@@ -254,7 +254,20 @@ an unfinished inspection never looks like a pass. If an inspection itself fails
 
 ## Support
 
-Please open an issue with a minimal reproduction (<https://storybook.new>).
+Open an issue with the bug report form and fill in every field. Include a
+minimal reproduction: the problem has to be reproducible by someone else with
+the published package, or the issue is closed once the steps fail to reproduce.
+
+Start at <https://storybook.new>, install the addon in the sandbox
+(`npm i -D storybook-addon-image-resolution`), add it to `addons` in
+`.storybook/main.ts`, and cut the story down until only the failing part is
+left. If the sandbox won't start, push that small project to a repository and
+link it instead.
+
+Security problems go through private vulnerability reporting, see
+[SECURITY.md](SECURITY.md), not an issue. Reports written by an AI tool and not
+checked by the person posting them are closed without a reply, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
