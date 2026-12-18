@@ -56,10 +56,7 @@ export interface ReportErrorMessage extends MessageBase {
 }
 
 export type ReportMessage =
-  | ReportErrorMessage
-  | ReportMeasuringMessage
-  | ReportOffMessage
-  | ReportOnMessage;
+  ReportErrorMessage | ReportMeasuringMessage | ReportOffMessage | ReportOnMessage;
 
 /**
  * Whether the manager should replace `current` with `incoming`. Messages for another

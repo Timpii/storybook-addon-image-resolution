@@ -18,12 +18,7 @@ import type { LabelMode } from './settings.ts';
 import { oneDecimal, plural } from './util.ts';
 
 export type RowStatus =
-  | 'error'
-  | 'not-applicable'
-  | 'not-rendered'
-  | 'pass'
-  | 'unassessed'
-  | 'warning';
+  'error' | 'not-applicable' | 'not-rendered' | 'pass' | 'unassessed' | 'warning';
 
 export interface Row {
   readonly explanation: string;
