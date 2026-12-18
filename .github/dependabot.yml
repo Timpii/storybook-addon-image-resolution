@@ -13,6 +13,16 @@ updates:
         patterns: ["storybook", "@storybook/*"]
       tests:
         patterns: ["vitest", "@vitest/*", "playwright", "playwright-core"]
+    # Playwright 1.66.1 ships a WebKit that copies a select's options into a
+    # <selectedcontent> element in the page DOM, ahead of the real options.
+    # user-event's selectOptions then picks a copy, changes nothing, and fires
+    # input and change with the old value. See _Playwright stays at 1.65.1_ in
+    # CONTRIBUTING.md before lifting this; 1.66.0 is held back with it.
+    ignore:
+      - dependency-name: "playwright"
+        versions: [">= 1.66.0"]
+      - dependency-name: "playwright-core"
+        versions: [">= 1.66.0"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
