@@ -20,9 +20,7 @@ import { noneUninspected, type Uninspected } from './uninspected.ts';
 
 /** Stable finding codes for assessed images. */
 export type ResolutionCode =
-  | 'resolution-ok'
-  | 'resolution-oversized'
-  | 'resolution-undersized';
+  'resolution-ok' | 'resolution-oversized' | 'resolution-undersized';
 
 /** Stable codes for images without a resolution assessment. */
 export type UnassessedCode = UnmeasuredImage['status'];

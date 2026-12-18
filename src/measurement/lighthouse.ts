@@ -57,11 +57,7 @@ export function lighthouseUndersizing(
 }
 
 export type LighthouseSkipReason =
-  | 'density-descriptor'
-  | 'object-fit'
-  | 'pixel-art'
-  | 'scalable'
-  | 'too-small';
+  'density-descriptor' | 'object-fit' | 'pixel-art' | 'scalable' | 'too-small';
 
 /** Reasons Lighthouse would not assess the image at all. */
 export function lighthouseSkipReason(input: {
