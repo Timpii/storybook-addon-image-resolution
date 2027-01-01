@@ -65,7 +65,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@mdn/browser-compat-data": "8.1.14",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@storybook/addon-docs": "10.6.11",
